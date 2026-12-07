@@ -1,0 +1,22 @@
+# Build & IDE artifacts
+.gradle/
+build/
+app/build/
+out/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+local.properties
+
+# Release signing secrets (NEVER commit)
+.signing/
+signing.properties
+*.jks
+*.keystore
+*.p12
+
+# Local packaged APKs
+release-output/
+*.apk
+*.aab

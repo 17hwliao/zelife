@@ -20,3 +20,8 @@ signing.properties
 release-output/
 *.apk
 *.aab
+
+# Large on-device ASR binaries & ONNX weights (downloaded via download-asr-assets.ps1)
+app/libs/*.aar
+app/src/main/assets/asr-model/
+

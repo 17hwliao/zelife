@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LifeButler"
+rootProject.name = "zelife"
 include(":app")

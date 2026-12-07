@@ -17,7 +17,7 @@ val hasLocalReleaseSigning = signingPropsFile.exists() &&
     rootProject.file(signingProps.getProperty("storeFile")).exists()
 
 android {
-    namespace = "com.lifebutler.android"
+    namespace = "com.zelife.android"
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -26,7 +26,7 @@ android {
     buildToolsVersion = "36.1.0"
 
     defaultConfig {
-        applicationId = "com.lifebutler.android"
+        applicationId = "com.zelife.android"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
@@ -36,6 +36,13 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
+    }
+
+    androidResources {
+        noCompress += listOf("onnx", "txt")
     }
 
     signingConfigs {
@@ -112,6 +119,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation(files("libs/sherpa-onnx-2.0.3.aar"))
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

@@ -1,6 +1,6 @@
 # Copy to signing.properties and fill in your local keystore details.
 # Never commit signing.properties or .jks files.
-storeFile=.signing/lifebutler-release.jks
+storeFile=.signing/zelife-release.jks
 storePassword=CHANGE_ME
-keyAlias=lifebutler
+keyAlias=zelife
 keyPassword=CHANGE_ME

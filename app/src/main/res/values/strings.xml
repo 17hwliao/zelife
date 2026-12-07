@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">人生管家</string>
+    <string name="app_name">zelife</string>
     <string name="reminder_channel_name">精准日程提醒</string>
     <string name="reminder_channel_desc">精确到分钟的待办与生活闹钟提醒</string>
 </resources>

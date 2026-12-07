@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="zelife-banner-light-title zelife-banner-light-desc">
+  <title id="zelife-banner-light-title">zelife GitHub Cover (Light)</title>
+  <desc id="zelife-banner-light-desc">zelife personal Android life manager GitHub header banner in warm ivory crimson Bento visual style with Z icon, title, and feature modules</desc>
+  <defs>
+    <linearGradient id="canvas-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbf8f3" />
+      <stop offset="100%" stop-color="#f3ede5" />
+    </linearGradient>
+    <radialGradient id="pastel-mint" cx="12%" cy="18%" r="34%">
+      <stop offset="0%" stop-color="#9ad8c6" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#9ad8c6" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="pastel-lilac" cx="88%" cy="16%" r="32%">
+      <stop offset="0%" stop-color="#c9b6e4" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#c9b6e4" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="pastel-slate" cx="84%" cy="88%" r="32%">
+      <stop offset="0%" stop-color="#9cb2c9" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#9cb2c9" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="light-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#9e1b29" stroke-opacity="0.06" stroke-width="0.8" />
+    </pattern>
+    <linearGradient id="z-crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#344a63" />
+      <stop offset="60%" stop-color="#283a4f" />
+      <stop offset="100%" stop-color="#b81d2c" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Chamfered Canvas -->
+  <polygon points="28,6 1172,6 1194,28 1194,392 1172,414 28,414 6,392 6,28" fill="url(#canvas-light)" stroke="#b81d2c" stroke-opacity="0.34" stroke-width="1.5" />
+  <rect x="6" y="6" width="1188" height="408" fill="url(#pastel-mint)" />
+  <rect x="6" y="6" width="1188" height="408" fill="url(#pastel-lilac)" />
+  <rect x="6" y="6" width="1188" height="408" fill="url(#pastel-slate)" />
+  <polygon points="28,6 1172,6 1194,28 1194,392 1172,414 28,414 6,392 6,28" fill="url(#light-grid)" />
+
+  <!-- Corner Brackets -->
+  <path d="M20,44 L20,20 L44,20 M1156,20 L1180,20 L1180,44 M1180,376 L1180,400 L1156,400 M44,400 L20,400 L20,376" fill="none" stroke="#b81d2c" stroke-width="2.2" />
+
+  <!-- Left: Iconic Z Bento Emblem Card -->
+  <g transform="translate(86, 62)">
+    <polygon points="22,0 264,0 286,22 286,274 264,296 22,296 0,274 0,22" fill="#ffffff" fill-opacity="0.88" stroke="#31455c" stroke-opacity="0.22" stroke-width="1.4" />
+    <path d="M56,64 H222 C236,64 242,80 232,91 L100,226 H228" fill="none" stroke="url(#z-crimson)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M56,64 H222 C236,64 242,80 232,91 L100,226 H228" fill="none" stroke="#fbf8f3" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Micro Bento Curves & Checklist -->
+    <path d="M68,64 Q86,56 104,64 T140,64 T176,64 T208,64" fill="none" stroke="#4f6b8a" stroke-width="2.2" stroke-linecap="round" />
+    <line x1="158" y1="128" x2="184" y2="128" stroke="#2e8b67" stroke-width="2.6" stroke-linecap="round" />
+    <line x1="142" y1="146" x2="170" y2="146" stroke="#6d8196" stroke-width="2.4" stroke-linecap="round" />
+    <line x1="126" y1="164" x2="154" y2="164" stroke="#d4802a" stroke-width="2.4" stroke-linecap="round" />
+    <path d="M114,226 Q132,218 150,226 T186,226 T218,226" fill="none" stroke="#4f6b8a" stroke-width="2.2" stroke-linecap="round" />
+    <!-- Track Accent Dots -->
+    <circle cx="56" cy="64" r="6" fill="#d9772b" />
+    <circle cx="144" cy="50" r="5.5" fill="#2e8b67" />
+    <circle cx="234" cy="70" r="5.5" fill="#007aff" />
+    <circle cx="152" cy="148" r="5.5" fill="#2e8b67" />
+    <circle cx="72" cy="226" r="6" fill="#d9772b" />
+    <circle cx="228" cy="226" r="6" fill="#b81d2c" />
+  </g>
+
+  <!-- Right: Title, Subtitle & Bento Module Pills -->
+  <g transform="translate(432, 86)">
+    <rect x="0" y="0" width="234" height="28" rx="4" fill="#b81d2c" fill-opacity="0.1" stroke="#b81d2c" stroke-opacity="0.4" stroke-width="1" />
+    <circle cx="16" cy="14" r="4" fill="#b81d2c" />
+    <text x="30" y="19" fill="#9e1b29" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="12" font-weight="600" letter-spacing="1.4">ANDROID LOCAL-FIRST · v0.1.0</text>
+
+    <text x="0" y="102" fill="#1d242c" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="76" font-weight="800" letter-spacing="-2">zelife</text>
+
+    <text x="2" y="144" fill="#4b5563" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="500">柔和极简的个人生活节律中枢 · 本地优先与硬件加密</text>
+
+    <g transform="translate(0, 178)">
+      <rect x="0" y="0" width="156" height="64" rx="10" fill="#ffffff" fill-opacity="0.92" stroke="#1d242c" stroke-opacity="0.1" />
+      <text x="14" y="26" fill="#2e8b67" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="13" font-weight="700">精确提醒</text>
+      <text x="14" y="48" fill="#64748b" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="12">精确到分钟原生闹钟</text>
+
+      <rect x="170" y="0" width="156" height="64" rx="10" fill="#ffffff" fill-opacity="0.92" stroke="#1d242c" stroke-opacity="0.1" />
+      <text x="184" y="26" fill="#d4802a" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="13" font-weight="700">资金管理</text>
+      <text x="184" y="48" fill="#64748b" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="12">多账户收支与预算</text>
+
+      <rect x="340" y="0" width="156" height="64" rx="10" fill="#ffffff" fill-opacity="0.92" stroke="#1d242c" stroke-opacity="0.1" />
+      <text x="354" y="26" fill="#b81d2c" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="13" font-weight="700">加密密码本</text>
+      <text x="354" y="48" fill="#64748b" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="12">Keystore AES-256</text>
+
+      <rect x="510" y="0" width="170" height="64" rx="10" fill="#ffffff" fill-opacity="0.92" stroke="#1d242c" stroke-opacity="0.1" />
+      <text x="524" y="26" fill="#5856d6" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="13" font-weight="700">睡眠 · 语音路由</text>
+      <text x="524" y="48" fill="#64748b" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="12">节律图表 + AI 扩展</text>
+    </g>
+  </g>
+</svg>

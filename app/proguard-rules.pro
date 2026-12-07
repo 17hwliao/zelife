@@ -1,5 +1,9 @@
 # Keep broadcast receivers & models
--keep class com.lifebutler.android.reminder.** { *; }
--keep class com.lifebutler.android.data.model.** { *; }
--keep class com.lifebutler.android.voice.** { *; }
+-keep class com.zelife.android.reminder.** { *; }
+-keep class com.zelife.android.data.model.** { *; }
+-keep class com.zelife.android.voice.** { *; }
+-keep class com.zelife.android.finance.** { *; }
+# Keep Sherpa-ONNX JNI classes & native method signatures
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-dontwarn com.k2fsa.sherpa.onnx.**
 -dontwarn org.json.**

@@ -27,7 +27,7 @@ if (-not $gradleBat) {
 $sha = [System.Security.Cryptography.SHA256]::Create()
 $hashBytes = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($PSScriptRoot))
 $sourceHash = ([BitConverter]::ToString($hashBytes) -replace '-', '').Substring(0, 12)
-$asciiBuildRoot = Join-Path $env:TEMP "lifebutler-build-$sourceHash"
+$asciiBuildRoot = Join-Path $env:TEMP "zelife-build-$sourceHash"
 
 Push-Location $PSScriptRoot
 try {
@@ -49,7 +49,7 @@ try {
 
     $outDir = Join-Path $PSScriptRoot 'release-output'
     New-Item -ItemType Directory -Force -Path $outDir | Out-Null
-    $apkDest = Join-Path $outDir 'LifeButler-release-signed.apk'
+    $apkDest = Join-Path $outDir 'zelife-release-signed.apk'
     Copy-Item -LiteralPath $apkSource -Destination $apkDest -Force
 
     $apksigner = Join-Path $env:ANDROID_HOME 'build-tools\36.1.0\apksigner.bat'

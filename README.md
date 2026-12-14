@@ -16,7 +16,7 @@
   <a href="#能力"><img alt="Core modules" src="https://img.shields.io/badge/Modules-5-e63946?style=flat&amp;labelColor=080b11" /></a>
   <a href="#快速开始"><img alt="Platform" src="https://img.shields.io/badge/Android-8.0%2B-e63946?style=flat&amp;labelColor=080b11" /></a>
   <a href="#验证"><img alt="Unit tests" src="https://img.shields.io/badge/Tests-17%20passed-e63946?style=flat&amp;labelColor=080b11" /></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-GPL--3.0--only-e63946?style=flat&amp;labelColor=080b11" /></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0-e63946?style=flat&amp;labelColor=080b11" /></a>
 </p>
 
 <p align="center">
@@ -152,7 +152,7 @@ zelife/
 ├─ build.gradle.kts           根 Gradle 与构建插件配置
 ├─ gradle.properties          Gradle 内存与编码配置
 ├─ signing.properties.example 本机签名配置模板（真实密钥已 gitignore）
-└─ LICENSE                    GPL-3.0-only 开源许可协议
+└─ LICENSE                    Apache-2.0 开源许可协议
 ```
 
 ---
@@ -161,4 +161,4 @@ zelife/
 
 Copyright (c) 2026 17hwliao.
 
-本项目基于 **GPL-3.0-only** 协议开源，完整条款见 [LICENSE](LICENSE)。分发修改版本或衍生作品时，需保留原始版权声明、沿用相同许可协议并公开对应修改源码。
+本项目基于 **Apache-2.0** 协议开源，完整条款见 [LICENSE](LICENSE)。分发时请附上许可证，保留适用的版权和归属声明，并在修改过的文件中注明变更。第三方组件和语音模型沿用各自的许可。

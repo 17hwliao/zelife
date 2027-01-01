@@ -25,7 +25,8 @@ object ClipboardGuard {
 
         pendingClear?.let { mainHandler.removeCallbacks(it) }
         val clearTask = Runnable {
-            val current = clipboard.primaryClip?.getItemAt(0)?.text?.toString()
+            pendingClear = null
+            val current = clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
             if (current == secret) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     clipboard.clearPrimaryClip()

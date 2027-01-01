@@ -4,13 +4,11 @@ import com.zelife.android.data.model.FinanceAccount
 import com.zelife.android.data.model.FinanceTransaction
 import com.zelife.android.data.model.TransactionType
 import com.zelife.android.data.model.VoiceApiConfig
+import com.zelife.android.voice.requestCompletion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.OutputStreamWriter
-import java.net.HttpURLConnection
-import java.net.URL
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -26,7 +24,9 @@ interface RemoteFinanceReportParser {
     ): Result<JSONObject>
 }
 
-class OpenAiCompatibleFinanceReportParser : RemoteFinanceReportParser {
+class OpenAiCompatibleFinanceReportParser(
+    private val completionClient: suspend (VoiceApiConfig, String, String) -> String = ::requestCompletion
+) : RemoteFinanceReportParser {
     override suspend fun parse(
         rawContent: String,
         accounts: List<FinanceAccount>,
@@ -36,7 +36,6 @@ class OpenAiCompatibleFinanceReportParser : RemoteFinanceReportParser {
             require(config.enabled && config.apiKey.isNotBlank() && config.baseUrl.isNotBlank()) {
                 "AI API not enabled"
             }
-            val endpoint = config.baseUrl.trimEnd('/') + "/chat/completions"
             val accountNames = accounts.joinToString("、") { it.name }
             val trimmedInput = rawContent.take(12_000)
 
@@ -63,45 +62,17 @@ class OpenAiCompatibleFinanceReportParser : RemoteFinanceReportParser {
                 规则：宁可返回 null 并在 missing_reason 指出缺失字段，绝不编造金额、日期或账户。
             """.trimIndent()
 
-            val payload = JSONObject().apply {
-                put("model", config.llmModel.ifBlank { "gpt-4o-mini" })
-                put("temperature", 0.1)
-                put(
-                    "messages",
-                    JSONArray().apply {
-                        put(JSONObject().put("role", "system").put("content", systemPrompt))
-                        put(JSONObject().put("role", "user").put("content", trimmedInput))
-                    }
-                )
-            }
-
-            val conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 10_000
-                readTimeout = 25_000
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-                setRequestProperty("Authorization", "Bearer ${config.apiKey.trim()}")
-            }
-            OutputStreamWriter(conn.outputStream, Charsets.UTF_8).use { it.write(payload.toString()) }
-
-            val code = conn.responseCode
-            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-            val body = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-            require(code in 200..299) { "HTTP $code: $body" }
-
-            val content = JSONObject(body)
-                .getJSONArray("choices")
-                .getJSONObject(0)
-                .getJSONObject("message")
-                .getString("content")
+            val raw = completionClient(config, systemPrompt, trimmedInput)
                 .trim()
                 .removePrefix("```json")
+                .removePrefix("```JSON")
                 .removePrefix("```")
                 .removeSuffix("```")
                 .trim()
-
-            JSONObject(content)
+            val start = raw.indexOf('{')
+            val end = raw.lastIndexOf('}')
+            val jsonSlice = if (start >= 0 && end > start) raw.substring(start, end + 1) else raw
+            JSONObject(jsonSlice)
         }
     }
 }
@@ -183,7 +154,7 @@ class FinanceReportImporter(
             val dt = d.occurredAtMillis ?: fallbackDateMillis
             val tp = d.type ?: fallbackType
             val cat = d.category?.takeIf { it.isNotBlank() } ?: if (tp == TransactionType.INCOME) "其他收入" else "日常"
-            val missing = evaluateMissingFields(tp, d.amountCents, acctId, dt, cat)
+            val missing = evaluateMissingFields(tp, d.amountCents, acctId, dt, cat, d.matchedToAccountId)
             d.copy(
                 type = tp,
                 matchedAccountId = acctId,
@@ -239,7 +210,7 @@ class FinanceReportImporter(
             val note = obj.optString("note").orEmpty()
             val missingReason = obj.optString("missing_reason").takeIf { it.isNotBlank() && !it.equals("null", true) }
 
-            val missing = evaluateMissingFields(type, amountCents, matchedAcct, occurredMs, category)
+            val missing = evaluateMissingFields(type, amountCents, matchedAcct, occurredMs, category, matchedTo)
             if (missingReason != null && missing.isNotEmpty()) {
                 extraIssues.add(ImportFeedbackIssue(lineNo, "缺项", "第 $lineNo 条：$missingReason", "可在下方一键补全或修改后再导入"))
             }
@@ -314,7 +285,7 @@ class FinanceReportImporter(
                 parseFlexibleDateTime(obj.optString("occurred_at_iso"), zoneId)
             }
             val note = obj.optString("note").orEmpty()
-            val missing = evaluateMissingFields(type, cents, matchedAcct, millis, cat)
+            val missing = evaluateMissingFields(type, cents, matchedAcct, millis, cat, matchedTo)
             val dup = isDuplicate(type, cents, millis, note, existingTransactions)
             drafts.add(
                 ImportedTransactionDraft(
@@ -589,11 +560,15 @@ class FinanceReportImporter(
         amountCents: Long?,
         matchedAccountId: Long?,
         occurredAtMillis: Long?,
-        category: String?
+        category: String?,
+        matchedToAccountId: Long? = null
     ): Set<ImportMissingField> = buildSet {
         if (amountCents == null || amountCents <= 0L) add(ImportMissingField.AMOUNT)
         if (type == null) add(ImportMissingField.TYPE)
         if (matchedAccountId == null) add(ImportMissingField.ACCOUNT)
+        if (type == TransactionType.TRANSFER && (matchedToAccountId == null || matchedToAccountId == matchedAccountId)) {
+            add(ImportMissingField.ACCOUNT)
+        }
         if (occurredAtMillis == null) add(ImportMissingField.DATE)
         if (category.isNullOrBlank()) add(ImportMissingField.CATEGORY)
     }

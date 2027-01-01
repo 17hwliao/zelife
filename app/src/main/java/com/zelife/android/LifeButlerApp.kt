@@ -1,6 +1,7 @@
 package com.zelife.android
 
 import android.app.Application
+import com.zelife.android.analytics.LifeAgentAnalyzer
 import com.zelife.android.data.db.LifeButlerDatabase
 import com.zelife.android.data.db.LifeRepository
 import com.zelife.android.data.db.SettingsStore
@@ -29,6 +30,8 @@ class LifeButlerApp : Application() {
         private set
     lateinit var offlineSpeechEngine: OfflineSpeechEngine
         private set
+    lateinit var lifeAgentAnalyzer: LifeAgentAnalyzer
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -40,6 +43,7 @@ class LifeButlerApp : Application() {
         voiceRouter = VoiceActionRouter()
         financeReportImporter = FinanceReportImporter()
         offlineSpeechEngine = OfflineSpeechEngine(this)
+        lifeAgentAnalyzer = LifeAgentAnalyzer()
 
         appScope.launch {
             repository.refreshAll()

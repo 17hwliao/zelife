@@ -15,6 +15,7 @@ import com.zelife.android.R
 import com.zelife.android.data.model.TodoItem
 
 object ExactReminderScheduler {
+    const val SLEEP_REMINDER_ID = -1001L
     const val CHANNEL_ID = "zelife_exact_reminders_v1"
     const val EXTRA_TODO_ID = "extra_todo_id"
     const val EXTRA_TODO_TITLE = "extra_todo_title"
@@ -129,5 +130,5 @@ object ExactReminderScheduler {
         )
     }
 
-    fun requestCodeFor(todoId: Long): Int = (todoId and 0x7FFFFFFFL).toInt()
+    fun requestCodeFor(todoId: Long): Int = if (todoId == SLEEP_REMINDER_ID) -1001 else (todoId and 0x7FFFFFFFL).toInt()
 }

@@ -5,12 +5,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import com.zelife.android.data.model.AccountType
-import com.zelife.android.data.model.RepeatRule
-import com.zelife.android.data.model.TodoPriority
-import com.zelife.android.data.model.TransactionType
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
+import com.zelife.android.data.model.FinanceAccount
 
 class LifeButlerDatabase(context: Context) : SQLiteOpenHelper(
     context,
@@ -101,138 +96,55 @@ class LifeButlerDatabase(context: Context) : SQLiteOpenHelper(
         )
         db.execSQL("CREATE INDEX idx_sleep_wake ON sleep_records(wake_time DESC)")
 
+        createV2Tables(db)
         seedInitialData(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Reserved for future schema migrations
+        if (oldVersion < 2) createV2Tables(db)
+    }
+
+    private fun createV2Tables(db: SQLiteDatabase) {
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS custom_trackers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+                description TEXT NOT NULL, mode TEXT NOT NULL, unit TEXT NOT NULL,
+                accent_hex INTEGER NOT NULL, target_per_week INTEGER, voice_keywords TEXT NOT NULL,
+                allow_agent_analysis INTEGER NOT NULL, created_at INTEGER NOT NULL
+            )
+        """)
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS custom_tracker_entries (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, tracker_id INTEGER NOT NULL,
+                occurred_date TEXT NOT NULL, occurred_at INTEGER NOT NULL,
+                count INTEGER NOT NULL CHECK(count >= 1), numeric_value REAL, note TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                FOREIGN KEY(tracker_id) REFERENCES custom_trackers(id) ON DELETE CASCADE
+            )
+        """)
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_tracker_date ON custom_tracker_entries(tracker_id, occurred_date)")
+        db.execSQL("""
+            CREATE TABLE IF NOT EXISTS agent_analysis_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, scope TEXT NOT NULL, target_id INTEGER,
+                title TEXT NOT NULL, payload_json TEXT NOT NULL, report_markdown TEXT NOT NULL,
+                source_engine TEXT NOT NULL, created_at INTEGER NOT NULL
+            )
+        """)
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_analysis_scope ON agent_analysis_history(scope, target_id, created_at DESC)")
     }
 
     private fun seedInitialData(db: SQLiteDatabase) {
-        val now = System.currentTimeMillis()
-        val zone = ZoneId.systemDefault()
-        val today = LocalDate.now(zone)
-
-        val wechatId = db.insert(
-            "accounts",
-            null,
-            ContentValues().apply {
-                put("name", "微信零钱")
-                put("type", AccountType.WECHAT.name)
-                put("balance_cents", 286000L)
-                put("accent_hex", 0xFF34A853L)
-            }
-        )
-        val alipayId = db.insert(
-            "accounts",
-            null,
-            ContentValues().apply {
-                put("name", "支付宝")
-                put("type", AccountType.ALIPAY.name)
-                put("balance_cents", 542000L)
-                put("accent_hex", 0xFF007AFFL)
-            }
-        )
-        db.insert(
-            "accounts",
-            null,
-            ContentValues().apply {
-                put("name", "工资储蓄卡")
-                put("type", AccountType.BANK.name)
-                put("balance_cents", 2480000L)
-                put("accent_hex", 0xFF5856D6L)
-            }
-        )
-        db.insert(
-            "accounts",
-            null,
-            ContentValues().apply {
-                put("name", "日常现金")
-                put("type", AccountType.CASH.name)
-                put("balance_cents", 60000L)
-                put("accent_hex", 0xFFFF9500L)
-            }
-        )
-
-        val tonight20 = today.atTime(LocalTime.of(20, 0)).atZone(zone).toInstant().toEpochMilli()
-        val tomorrow9 = today.plusDays(1).atTime(LocalTime.of(9, 30)).atZone(zone).toInstant().toEpochMilli()
-
-        db.insert(
-            "todos",
-            null,
-            ContentValues().apply {
-                put("title", "整理本周支出与月度预算")
-                put("notes", "核对餐饮和日常开销，看看预算余量")
-                put("due_at", tonight20)
-                put("remind_at", if (tonight20 > now) tonight20 else tomorrow9)
-                put("repeat_rule", RepeatRule.WEEKLY.name)
-                put("priority", TodoPriority.HIGH.name)
-                put("category", "财务")
-                put("is_completed", 0)
-                put("created_at", now)
-            }
-        )
-        db.insert(
-            "todos",
-            null,
-            ContentValues().apply {
-                put("title", "晚上 23:00 准备入睡")
-                put("notes", "放下手机，保持 7.5 小时规律作息")
-                put("due_at", tomorrow9)
-                put("remind_at", tomorrow9)
-                put("repeat_rule", RepeatRule.DAILY.name)
-                put("priority", TodoPriority.NORMAL.name)
-                put("category", "健康")
-                put("is_completed", 0)
-                put("created_at", now - 60_000L)
-            }
-        )
-
-        db.insert(
-            "transactions",
-            null,
-            ContentValues().apply {
-                put("type", TransactionType.EXPENSE.name)
-                put("amount_cents", 3600L)
-                put("category", "餐饮")
-                put("account_id", alipayId)
-                put("note", "轻食午餐 + 拿铁")
-                put("occurred_at", now - 3 * 3600_000L)
-            }
-        )
-        db.insert(
-            "transactions",
-            null,
-            ContentValues().apply {
-                put("type", TransactionType.EXPENSE.name)
-                put("amount_cents", 1400L)
-                put("category", "交通")
-                put("account_id", wechatId)
-                put("note", "地铁通勤")
-                put("occurred_at", now - 26 * 3600_000L)
-            }
-        )
-
-        // Seed recent 3 nights sleep records so the Apple Health chart looks informative out of the box
-        val sampleDurations = listOf(
-            Triple(3L, 23 to 20, 7 to 10),
-            Triple(2L, 23 to 45, 7 to 0),
-            Triple(1L, 23 to 10, 7 to 5)
-        )
-        sampleDurations.forEachIndexed { idx, (daysAgo, bedHm, wakeHm) ->
-            val wakeDate = today.minusDays(daysAgo - 1)
-            val bedDate = wakeDate.minusDays(1)
-            val bedMs = bedDate.atTime(bedHm.first, bedHm.second).atZone(zone).toInstant().toEpochMilli()
-            val wakeMs = wakeDate.atTime(wakeHm.first, wakeHm.second).atZone(zone).toInstant().toEpochMilli()
-            db.insert(
-                "sleep_records",
+        // Only seed zero-balance starter accounts so first-run accounting and voice entry work immediately
+        // without injecting any mock balances, todos, transactions, sleep records, or private trackers.
+        DEFAULT_SEED_ACCOUNTS.forEach { account ->
+            db.insertOrThrow(
+                "accounts",
                 null,
                 ContentValues().apply {
-                    put("bed_time", bedMs)
-                    put("wake_time", wakeMs)
-                    put("quality_score", if (idx == 1) 3 else 4)
-                    put("note", if (idx == 2) "睡眠平稳，醒来精神不错" else "规律作息")
-                    put("created_at", wakeMs)
+                    put("name", account.name)
+                    put("type", account.type.name)
+                    put("balance_cents", account.balanceCents)
+                    put("accent_hex", account.accentHex)
                 }
             )
         }
@@ -240,6 +152,13 @@ class LifeButlerDatabase(context: Context) : SQLiteOpenHelper(
 
     companion object {
         const val DB_NAME = "zelife_local.db"
-        const val DB_VERSION = 1
+        const val DB_VERSION = 2
+
+        val DEFAULT_SEED_ACCOUNTS: List<FinanceAccount> = listOf(
+            FinanceAccount(name = "微信零钱", type = AccountType.WECHAT, balanceCents = 0L, accentHex = 0xFF15803DL),
+            FinanceAccount(name = "支付宝", type = AccountType.ALIPAY, balanceCents = 0L, accentHex = 0xFF1D4ED8L),
+            FinanceAccount(name = "储蓄卡", type = AccountType.BANK, balanceCents = 0L, accentHex = 0xFF4F46E5L),
+            FinanceAccount(name = "现金", type = AccountType.CASH, balanceCents = 0L, accentHex = 0xFFD97706L)
+        )
     }
 }

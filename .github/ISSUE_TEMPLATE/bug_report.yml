@@ -1,0 +1,68 @@
+name: Bug 反馈（已脱敏）
+description: 反馈 zelife 在构建、提醒、语音识别、财务/睡眠分析或界面交互中遇到的问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请确保截图与日志中**不包含**个人 API Key、密码本明文、银行账号或私人自定义记录内容。
+
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本与设备环境
+      description: 例如：zelife v0.2.3 / Android 14 / 机型
+      placeholder: "v0.2.3 / Android 14 / Pixel 8"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: module
+    attributes:
+      label: 涉及模块
+      options:
+        - 今日总览 / 导航与像素切屏
+        - 待办与精准闹钟提醒
+        - 资金管理 / 花销分析 / 财报导入导出
+        - 睡眠节律与深度分析
+        - 智能自定义记录与 Agent 分析
+        - 硬件加密密码本
+        - 长按语音与全操作语音 CRUD
+        - 构建脚本 / 离线语音模型下载
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请按顺序描述操作路径与语音指令文本（涉及敏感词请用占位符替换）
+      placeholder: |
+        1. 打开资金页
+        2. 点击「记一笔」
+        3. 观察到...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为与实际结果
+      placeholder: "预期：...\n实际：..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 脱敏日志或构建输出（可选）
+      render: shell
+
+  - type: checkboxes
+    id: privacy_check
+    attributes:
+      label: 隐私与安全自检（必选）
+      options:
+        - label: 已确认未包含 API Key、密码本明文或私人记录截图，且已移除真实账号与其他敏感信息
+          required: true

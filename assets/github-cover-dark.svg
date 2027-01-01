@@ -1,90 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="zelife-banner-dark-title zelife-banner-dark-desc">
-  <title id="zelife-banner-dark-title">zelife GitHub Cover (Dark)</title>
-  <desc id="zelife-banner-dark-desc">zelife personal Android life manager GitHub header banner in dark neon Bento visual style with Z icon, title, and feature modules</desc>
-  <defs>
-    <linearGradient id="canvas-dark" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#080b11" />
-      <stop offset="100%" stop-color="#03050a" />
-    </linearGradient>
-    <radialGradient id="hero-glow" cx="24%" cy="50%" r="44%">
-      <stop offset="0%" stop-color="#e63946" stop-opacity="0.24" />
-      <stop offset="65%" stop-color="#e63946" stop-opacity="0.05" />
-      <stop offset="100%" stop-color="#e63946" stop-opacity="0" />
-    </radialGradient>
-    <radialGradient id="accent-glow-right" cx="84%" cy="22%" r="36%">
-      <stop offset="0%" stop-color="#5856d6" stop-opacity="0.16" />
-      <stop offset="100%" stop-color="#5856d6" stop-opacity="0" />
-    </radialGradient>
-    <pattern id="neon-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#e63946" stroke-opacity="0.09" stroke-width="0.8" />
-    </pattern>
-    <linearGradient id="z-neon" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ff6672" />
-      <stop offset="55%" stop-color="#e63946" />
-      <stop offset="100%" stop-color="#b81d2c" />
-    </linearGradient>
-  </defs>
-
-  <!-- Outer Chamfered Canvas -->
-  <polygon points="28,6 1172,6 1194,28 1194,392 1172,414 28,414 6,392 6,28" fill="url(#canvas-dark)" stroke="#e63946" stroke-opacity="0.45" stroke-width="1.5" />
-  <polygon points="28,6 1172,6 1194,28 1194,392 1172,414 28,414 6,392 6,28" fill="url(#neon-grid)" />
-  <rect x="6" y="6" width="1188" height="408" fill="url(#hero-glow)" />
-  <rect x="6" y="6" width="1188" height="408" fill="url(#accent-glow-right)" />
-
-  <!-- Corner Brackets -->
-  <path d="M20,44 L20,20 L44,20 M1156,20 L1180,20 L1180,44 M1180,376 L1180,400 L1156,400 M44,400 L20,400 L20,376" fill="none" stroke="#e63946" stroke-width="2.4" />
-
-  <!-- Left: Iconic Z Bento Emblem Card -->
-  <g transform="translate(86, 62)">
-    <polygon points="22,0 264,0 286,22 286,274 264,296 22,296 0,274 0,22" fill="#0d111a" stroke="#e63946" stroke-opacity="0.52" stroke-width="1.4" />
-    <!-- Z Rounded Capsule Frame -->
-    <path d="M56,64 H222 C236,64 242,80 232,91 L100,226 H228" fill="none" stroke="url(#z-neon)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
-    <path d="M56,64 H222 C236,64 242,80 232,91 L100,226 H228" fill="none" stroke="#0b0f18" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
-    <!-- Micro Bento Curves & Checklist inside Z -->
-    <path d="M68,64 Q86,56 104,64 T140,64 T176,64 T208,64" fill="none" stroke="#ff9ea6" stroke-width="2.2" stroke-linecap="round" />
-    <line x1="158" y1="128" x2="184" y2="128" stroke="#5bc299" stroke-width="2.6" stroke-linecap="round" />
-    <line x1="142" y1="146" x2="170" y2="146" stroke="#8ea4be" stroke-width="2.4" stroke-linecap="round" />
-    <line x1="126" y1="164" x2="154" y2="164" stroke="#f0a65b" stroke-width="2.4" stroke-linecap="round" />
-    <path d="M114,226 Q132,218 150,226 T186,226 T218,226" fill="none" stroke="#ff9ea6" stroke-width="2.2" stroke-linecap="round" />
-    <!-- Track Accent Dots -->
-    <circle cx="56" cy="64" r="6" fill="#f0a65b" />
-    <circle cx="144" cy="50" r="5.5" fill="#5bc299" />
-    <circle cx="234" cy="70" r="5.5" fill="#4da3ff" />
-    <circle cx="152" cy="148" r="5.5" fill="#5bc299" />
-    <circle cx="72" cy="226" r="6" fill="#f0a65b" />
-    <circle cx="228" cy="226" r="6" fill="#e63946" />
-  </g>
-
-  <!-- Right: Title, Subtitle & Bento Module Pills -->
-  <g transform="translate(432, 86)">
-    <!-- Status Chip -->
-    <rect x="0" y="0" width="234" height="28" rx="4" fill="#e63946" fill-opacity="0.14" stroke="#e63946" stroke-opacity="0.55" stroke-width="1" />
-    <circle cx="16" cy="14" r="4" fill="#e63946" />
-    <text x="30" y="19" fill="#ff9ea6" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="12" font-weight="600" letter-spacing="1.4">ANDROID LOCAL-FIRST · v0.1.0</text>
-
-    <!-- Main Title -->
-    <text x="0" y="102" fill="#f8fafc" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="76" font-weight="800" letter-spacing="-2">zelife</text>
-
-    <!-- Subtitle -->
-    <text x="2" y="144" fill="#cbd5e1" font-family="'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="22" font-weight="500">柔和极简的个人生活节律中枢 · 本地优先与硬件加密</text>
-
-    <!-- Bento 4+1 Module Cards -->
-    <g transform="translate(0, 178)">
-      <rect x="0" y="0" width="156" height="64" rx="10" fill="#101521" stroke="#e63946" stroke-opacity="0.34" />
-      <text x="14" y="26" fill="#5bc299" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="13" font-weight="700">精确提醒</text>
-      <text x="14" y="48" fill="#94a3b8" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="12">精确到分钟原生闹钟</text>
-
-      <rect x="170" y="0" width="156" height="64" rx="10" fill="#101521" stroke="#e63946" stroke-opacity="0.34" />
-      <text x="184" y="26" fill="#f0a65b" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="13" font-weight="700">资金管理</text>
-      <text x="184" y="48" fill="#94a3b8" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="12">多账户收支与预算</text>
-
-      <rect x="340" y="0" width="156" height="64" rx="10" fill="#101521" stroke="#e63946" stroke-opacity="0.34" />
-      <text x="354" y="26" fill="#ff7582" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="13" font-weight="700">加密密码本</text>
-      <text x="354" y="48" fill="#94a3b8" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="12">Keystore AES-256</text>
-
-      <rect x="510" y="0" width="170" height="64" rx="10" fill="#101521" stroke="#e63946" stroke-opacity="0.34" />
-      <text x="524" y="26" fill="#8c8af5" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="13" font-weight="700">睡眠 · 语音路由</text>
-      <text x="524" y="48" fill="#94a3b8" font-family="'Segoe UI', 'PingFang SC', sans-serif" font-size="12">节律图表 + AI 扩展</text>
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img"><title>zelife v0.2.3 · Android 本地生活快记</title>
+<defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#2DD4BF"/></pattern></defs>
+<path d="M0 0H1200V420H0Z" fill="#171A21" stroke="none" stroke-width="0" />
+<path d="M246 0H525L475 420H0V351Z" fill="url(#dots)" stroke="none" stroke-width="0" opacity=".19"/>
+<path d="M536 36H1168V353L1136 386H493Z" fill="#D6DCE8" stroke="none" stroke-width="0" />
+<path d="M529 29H1161V346L1128 379H486Z" fill="#212630" stroke="#D6DCE8" stroke-width="3" />
+<g transform="translate(46,45) scale(.52)"><path d="M8 23L24 7H120V97L98 121H8Z" fill="#D6DCE8" stroke="none" stroke-width="0" />
+<path d="M5 20L21 4H116V94L94 116H5Z" fill="#2DD4BF" stroke="#D6DCE8" stroke-width="4" />
+<path d="M29 28H95L91 46L51 76H85L81 93H18L22 76L63 45H25Z" fill="#11212C" stroke="none" stroke-width="0" />
+<path d="M87 78H102L98 93H83Z" fill="#FFBF48" stroke="none" stroke-width="0" />
+</g><text x="128" y="86" fill="#2DD4BF" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="18" font-weight="700" letter-spacing="2">ANDROID   /   v0.2.3</text>
+<text x="42" y="219" fill="#D6DCE8" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="116" font-weight="900" letter-spacing="-6">zelife</text>
+<text x="51" y="274" fill="#D6DCE8" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="34" font-weight="800" letter-spacing="0">按住说话，松手记录</text>
+<text x="53" y="320" fill="#B6BFCE" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="20" font-weight="500" letter-spacing="0">本地优先的 Android 生活手账</text>
+<path d="M52 356H137L132 365H47Z" fill="#2DD4BF" stroke="none" stroke-width="0" />
+<path d="M145 356H175L170 365H140Z" fill="#76AEFF" stroke="none" stroke-width="0" />
+<path d="M183 356H202L197 365H178Z" fill="#FFC35A" stroke="none" stroke-width="0" />
+<path d="M535 146H1131 M522 261H1131 M836 58V349" fill="none" stroke="#D6DCE8" stroke-width="1" opacity=".22"/>
+<path d="M13 6a5 5 0 0 1 10 0v11a5 5 0 0 1-10 0Z M7 16a11 11 0 0 0 22 0M18 28v6M12 34h12" fill="none" stroke="#2DD4BF" stroke-width="3" transform="translate(550,70)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="602" y="86" fill="#D6DCE8" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="23" font-weight="700" letter-spacing="0">长按语音</text>
+<text x="602" y="116" fill="#B6BFCE" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="16" font-weight="500" letter-spacing="0">五个模块，增删改查</text>
+<path d="M3 2v30h30M8 23l8-9 6 3 10-12M24 5h8v8" fill="none" stroke="#FFC35A" stroke-width="3" transform="translate(862,70)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="914" y="86" fill="#D6DCE8" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="23" font-weight="700" letter-spacing="0">花销分析</text>
+<text x="914" y="116" fill="#B6BFCE" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="16" font-weight="500" letter-spacing="0">收支趋势与月度预算</text>
+<path d="M29 25A15 15 0 0 1 12 4a15 15 0 1 0 17 21ZM26 4v10M21 9h10" fill="none" stroke="#B7A8FF" stroke-width="3" transform="translate(538,184)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="590" y="200" fill="#D6DCE8" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="23" font-weight="700" letter-spacing="0">睡眠节律</text>
+<text x="590" y="230" fill="#B6BFCE" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="16" font-weight="500" letter-spacing="0">跨夜均时与睡眠债</text>
+<path d="M4 4h28v28H4ZM4 13h28M13 13v19M18 22l4 4 6-7" fill="none" stroke="#76AEFF" stroke-width="3" transform="translate(862,184)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="914" y="200" fill="#D6DCE8" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="23" font-weight="700" letter-spacing="0">自定义记录</text>
+<text x="914" y="230" fill="#B6BFCE" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="16" font-weight="500" letter-spacing="0">自选单位，按表授权</text>
+<path d="M6 15h24v17H6ZM11 15V9a7 7 0 0 1 14 0v6M18 22v4" fill="none" stroke="#2DD4BF" stroke-width="3" transform="translate(526,298)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="578" y="314" fill="#D6DCE8" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="23" font-weight="700" letter-spacing="0">加密密码本</text>
+<text x="578" y="344" fill="#B6BFCE" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="16" font-weight="500" letter-spacing="0">Keystore · 硬件支持依设备</text>
+<path d="M3 4h13l-3 27H3ZM22 4h11v11H21ZM20 21h13v10H19Z" fill="none" stroke="#B7A8FF" stroke-width="3" transform="translate(862,298)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="914" y="314" fill="#D6DCE8" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="23" font-weight="700" letter-spacing="0">漫画分镜 UI</text>
+<text x="914" y="344" fill="#B6BFCE" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="16" font-weight="500" letter-spacing="0">双主题与像素转场</text>
 </svg>

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使用说明与隐私边界
+    url: https://github.com/17hwliao/zelife#readme
+    about: 提交问题前请查看常见问题、构建步骤与隐私说明。

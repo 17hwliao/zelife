@@ -1,5 +1,6 @@
 package com.zelife.android.security
 
+import com.zelife.android.data.db.LifeButlerDatabase
 import com.zelife.android.data.db.LifeRepository
 import com.zelife.android.data.model.*
 import com.zelife.android.reminder.ReminderScheduleCalculator
@@ -85,5 +86,17 @@ class CoreEnginesTest {
         assertEquals(1L, Formatters.yuanToCents(0.01))
         assertEquals(-1234L, Formatters.yuanToCents(-12.34))
         assertEquals("¥19.99", Formatters.formatCurrency(Formatters.yuanToCents(19.99)))
+    }
+
+    @Test
+    fun initialDatabaseSeedAccountsHaveZeroBalanceAndNoMockAssets() {
+        val seeds = LifeButlerDatabase.DEFAULT_SEED_ACCOUNTS
+        assertEquals(4, seeds.size)
+        assertEquals(listOf("微信零钱", "支付宝", "储蓄卡", "现金"), seeds.map { it.name })
+        assertTrue("Every starter account must start at zero balance", seeds.all { it.balanceCents == 0L })
+        val summary = LifeRepository.computeMonthlyFinance(seeds, emptyList(), 350_000L)
+        assertEquals(0L, summary.totalAssetsCents)
+        assertEquals(0L, summary.monthExpenseCents)
+        assertEquals(0L, summary.monthIncomeCents)
     }
 }

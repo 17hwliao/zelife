@@ -17,6 +17,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -53,6 +56,7 @@ class OfflineSpeechEngine(private val appContext: Context) {
     private var recognizer: OfflineRecognizer? = null
 
     private var recordJob: Job? = null
+    private var closingJob: Job? = null
     private val sampleLock = Any()
     private val recordedChunks = mutableListOf<FloatArray>()
     private var totalSamples = 0
@@ -62,7 +66,7 @@ class OfflineSpeechEngine(private val appContext: Context) {
 
     fun warmUpAsync() {
         engineScope.launch {
-            runCatching { ensureRecognizer() }
+            runCatching { ensureRecognizerSilently() }
         }
     }
 
@@ -107,7 +111,11 @@ class OfflineSpeechEngine(private val appContext: Context) {
             totalSamples = 0
         }
 
+        val closing = closingJob
+        closingJob = null
         recordJob = engineScope.launch {
+            closing?.join()
+            ensureActive()
             val minBuf = AudioRecord.getMinBufferSize(
                 SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO,
@@ -126,6 +134,7 @@ class OfflineSpeechEngine(private val appContext: Context) {
 
             if (audioRecord == null || audioRecord.state != AudioRecord.STATE_INITIALIZED) {
                 audioRecord?.release()
+                ensureActive()
                 _micState.value = _micState.value.copy(
                     state = OfflineAsrState.ERROR,
                     amplitude = 0f,
@@ -134,13 +143,17 @@ class OfflineSpeechEngine(private val appContext: Context) {
                 return@launch
             }
 
-            val startMs = System.currentTimeMillis()
-            _micState.value = _micState.value.copy(
-                state = OfflineAsrState.RECORDING,
-                amplitude = 0.08f,
-                elapsedMillis = 0L,
-                statusMessage = "正在收音，请直接说出指令..."
-            )
+            val startMs = android.os.SystemClock.elapsedRealtime()
+            synchronized(sampleLock) {
+                if (!isActive) {
+                    audioRecord.release()
+                    return@launch
+                }
+                _micState.value = _micState.value.copy(
+                    state = OfflineAsrState.RECORDING, amplitude = 0.08f, elapsedMillis = 0L,
+                    statusMessage = "正在收音，请直接说出指令..."
+                )
+            }
 
             // Pre-load ONNX model in parallel while user is speaking
             launch { runCatching { ensureRecognizerSilently() } }
@@ -150,31 +163,40 @@ class OfflineSpeechEngine(private val appContext: Context) {
                 audioRecord.startRecording()
                 while (isActive) {
                     val read = audioRecord.read(shortBuf, 0, shortBuf.size)
-                    if (read > 0) {
-                        val floats = FloatArray(read)
-                        var sumSq = 0.0
-                        for (i in 0 until read) {
-                            val v = shortBuf[i] / 32768.0f
-                            floats[i] = v
-                            sumSq += (v * v).toDouble()
-                        }
-                        synchronized(sampleLock) {
-                            recordedChunks.add(floats)
-                            totalSamples += read
-                        }
-                        val rms = sqrt(sumSq / read).toFloat()
-                        val normalizedAmp = (rms * 5.5f).coerceIn(0.05f, 1.0f)
-                        val elapsed = System.currentTimeMillis() - startMs
-                        _micState.value = _micState.value.copy(
-                            state = OfflineAsrState.RECORDING,
-                            amplitude = normalizedAmp,
-                            elapsedMillis = elapsed
-                        )
-                        if (elapsed >= MAX_RECORD_MS) {
-                            withContext(Dispatchers.Main) { onAutoStop() }
-                            break
-                        }
+                    ensureActive()
+                    check(read > 0) { "录音中断" }
+                    val floats = FloatArray(read)
+                    var sumSq = 0.0
+                    for (i in 0 until read) {
+                        val v = shortBuf[i] / 32768.0f
+                        floats[i] = v
+                        sumSq += (v * v).toDouble()
                     }
+                    val rms = sqrt(sumSq / read).toFloat()
+                    val normalizedAmp = (rms * 5.5f).coerceIn(0.05f, 1.0f)
+                    val elapsed = android.os.SystemClock.elapsedRealtime() - startMs
+                    synchronized(sampleLock) {
+                        ensureActive()
+                        recordedChunks.add(floats)
+                        totalSamples += read
+                        _micState.value = _micState.value.copy(
+                            state = OfflineAsrState.RECORDING, amplitude = normalizedAmp, elapsedMillis = elapsed
+                        )
+                    }
+                    if (elapsed >= MAX_RECORD_MS) {
+                        withContext(Dispatchers.Main) { onAutoStop() }
+                        break
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                synchronized(sampleLock) {
+                    ensureActive()
+                    recordedChunks.clear()
+                    totalSamples = 0
+                    _micState.value = _micState.value.copy(state = OfflineAsrState.ERROR, amplitude = 0f,
+                        statusMessage = "录音中断，请检查麦克风权限或设备占用情况")
                 }
             } finally {
                 runCatching { audioRecord.stop() }
@@ -197,7 +219,7 @@ class OfflineSpeechEngine(private val appContext: Context) {
                 )
             )
             recognizer = OfflineRecognizer(assetManager = appContext.assets, config = config)
-            _micState.value = _micState.value.copy(modelReady = true)
+            _micState.update { it.copy(modelReady = true) }
         }
     }
 
@@ -273,7 +295,10 @@ class OfflineSpeechEngine(private val appContext: Context) {
     }
 
     fun cancelRecording() {
-        recordJob?.cancel()
+        recordJob?.let {
+            it.cancel()
+            closingJob = it
+        }
         recordJob = null
         synchronized(sampleLock) {
             recordedChunks.clear()

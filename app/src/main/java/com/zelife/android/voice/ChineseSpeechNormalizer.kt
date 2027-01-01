@@ -22,6 +22,10 @@ object ChineseSpeechNormalizer {
             .replace("半个小时后", "30分钟后")
             .replace("一刻钟后", "15分钟后")
 
+        s = Regex("""([$CN_NUM_CHARS]+)点([零〇一二三四五六七八九]+)元""").replace(s) { m ->
+            val whole = parseChineseInt(m.groupValues[1]) ?: return@replace m.value
+            "$whole." + m.groupValues[2].map { c -> digitMap.getValue(c) }.joinToString("") + "元"
+        }
         // 1. Spoken money with decimal Jiao: "三十八块五" / "三块零五" / "十八元八" / "两块半"
         s = Regex("""([$CN_NUM_CHARS]+)[块元]([零〇一二两三四五六七八九]|半)(?![十百千万点分月日号])""").replace(s) { m ->
             val yuan = parseChineseInt(m.groupValues[1]) ?: return@replace m.value
@@ -62,6 +66,27 @@ object ChineseSpeechNormalizer {
         s = Regex("""([$CN_NUM_CHARS]+)\s*(?:个)?小时后""").replace(s) { m ->
             val hrs = parseChineseInt(m.groupValues[1]) ?: return@replace m.value
             "${hrs}小时后"
+        }
+
+        s = s.replace(Regex("调成|调到|改成|设成|设置为"), "改为")
+        s = Regex("""([$CN_NUM_CHARS\d]+)个半小时""").replace(s) { m ->
+            val whole = parseIntOrChinese(m.groupValues[1]) ?: return@replace m.value
+            "${whole}.5小时"
+        }
+        s = Regex("""([$CN_NUM_CHARS\d]+)小时半""").replace(s) { m ->
+            val whole = parseIntOrChinese(m.groupValues[1]) ?: return@replace m.value
+            "${whole}.5小时"
+        }
+        s = s.replace("半小时", "30分钟").replace("半个小时", "30分钟")
+        s = Regex("""([$CN_NUM_CHARS\d]+)点([零〇一二三四五六七八九]+)(?=公里|小时|杯|元|千克|公斤)""").replace(s) { m ->
+            val whole = parseIntOrChinese(m.groupValues[1]) ?: return@replace m.value
+            "$whole." + m.groupValues[2].map { digitMap.getValue(it) }.joinToString("")
+        }
+        s = Regex("""([$CN_NUM_CHARS]+)(?:个)?(?=次|公里|千米|小时|分钟|杯|页|天|公斤|千克|步|毫升|组|遍)""").replace(s) {
+            parseChineseInt(it.groupValues[1])?.toString() ?: it.value
+        }
+        s = Regex("""(预算|余额|改为|设为|转账|转了|转入|转出|花了|收入|支出)([$CN_NUM_CHARS]+)""").replace(s) {
+            it.groupValues[1] + (parseChineseInt(it.groupValues[2])?.toString() ?: it.groupValues[2])
         }
 
         // 5. Spoken clock times:

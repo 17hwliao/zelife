@@ -23,6 +23,12 @@ class SettingsStore(
             sleepTargetMinutes = prefs.getInt(KEY_SLEEP_TARGET_MIN, 450),
             hideAmounts = prefs.getBoolean(KEY_HIDE_AMOUNTS, false),
             activeSleepStartMillis = activeSleep,
+            sleepBedtimeGoalMinutes = prefs.getInt("sleepBedtimeGoalMinutes", 1380),
+            sleepWakeGoalMinutes = prefs.getInt("sleepWakeGoalMinutes", 420),
+            sleepBedtimeReminderEnabled = prefs.getBoolean("sleepBedtimeReminderEnabled", false),
+            buttonSoundEnabled = prefs.getBoolean("buttonSoundEnabled", true),
+            buttonSoundVolume = prefs.getFloat("buttonSoundVolume", 0.85f),
+            pixelTransitionEnabled = prefs.getBoolean("pixelTransitionEnabled", true),
             voiceApiConfig = VoiceApiConfig(
                 enabled = prefs.getBoolean(KEY_VOICE_ENABLED, false),
                 providerName = prefs.getString(KEY_VOICE_PROVIDER, "OpenAI 兼容接口").orEmpty(),
@@ -35,11 +41,8 @@ class SettingsStore(
     }
 
     fun save(settings: AppSettings) {
-        val encKey = if (settings.voiceApiConfig.apiKey.isBlank()) {
-            ""
-        } else {
-            runCatching { crypto.encrypt(settings.voiceApiConfig.apiKey) }.getOrDefault("")
-        }
+        val stored = prefs.getString(KEY_VOICE_API_KEY_ENC, "").orEmpty()
+        val encKey = protectedApiKey(stored, settings.voiceApiConfig.apiKey, crypto::decrypt, crypto::encrypt)
         prefs.edit()
             .putString(KEY_THEME, settings.themePreference.name)
             .putLong(KEY_MONTHLY_BUDGET_CENTS, settings.monthlyBudgetCents)
@@ -52,6 +55,12 @@ class SettingsStore(
             .putString(KEY_VOICE_LLM_MODEL, settings.voiceApiConfig.llmModel)
             .putString(KEY_VOICE_ASR_MODEL, settings.voiceApiConfig.asrModel)
             .putString(KEY_VOICE_API_KEY_ENC, encKey)
+            .putInt("sleepBedtimeGoalMinutes", settings.sleepBedtimeGoalMinutes)
+            .putInt("sleepWakeGoalMinutes", settings.sleepWakeGoalMinutes)
+            .putBoolean("sleepBedtimeReminderEnabled", settings.sleepBedtimeReminderEnabled)
+            .putBoolean("buttonSoundEnabled", settings.buttonSoundEnabled)
+            .putFloat("buttonSoundVolume", settings.buttonSoundVolume)
+            .putBoolean("pixelTransitionEnabled", settings.pixelTransitionEnabled)
             .apply()
     }
 
@@ -69,4 +78,16 @@ class SettingsStore(
         private const val KEY_VOICE_ASR_MODEL = "voice_asr_model"
         private const val KEY_VOICE_API_KEY_ENC = "voice_api_key_enc"
     }
+}
+
+// Unrelated settings writes must not erase a key when the Keystore is temporarily unavailable.
+internal fun protectedApiKey(
+    stored: String, requested: String, decrypt: (String) -> String, encrypt: (String) -> String
+): String {
+    if (stored.isNotBlank()) {
+        val previous = runCatching { decrypt(stored) }.getOrNull()
+        if (previous == requested || (previous == null && requested.isBlank())) return stored
+    }
+    if (requested.isBlank()) return ""
+    return encrypt(requested).also { check(it.isNotBlank()) { "无法安全保存 API 密钥" } }
 }

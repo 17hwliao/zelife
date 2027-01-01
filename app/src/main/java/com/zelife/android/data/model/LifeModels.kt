@@ -158,8 +158,8 @@ enum class SleepClockResult {
 
 enum class ThemePreference(val label: String) {
     SYSTEM("跟随系统"),
-    LIGHT("柔和浅色"),
-    DARK("静谧深色");
+    LIGHT("漫画浅纸"),
+    DARK("工作室深灰");
 
     companion object {
         fun fromName(name: String?): ThemePreference =
@@ -182,7 +182,13 @@ data class AppSettings(
     val sleepTargetMinutes: Int = 450,
     val hideAmounts: Boolean = false,
     val activeSleepStartMillis: Long? = null,
-    val voiceApiConfig: VoiceApiConfig = VoiceApiConfig()
+    val voiceApiConfig: VoiceApiConfig = VoiceApiConfig(),
+    val sleepBedtimeGoalMinutes: Int = 1380,
+    val sleepWakeGoalMinutes: Int = 420,
+    val sleepBedtimeReminderEnabled: Boolean = false,
+    val buttonSoundEnabled: Boolean = true,
+    val buttonSoundVolume: Float = 0.85f,
+    val pixelTransitionEnabled: Boolean = true
 )
 
 object Formatters {
@@ -230,3 +236,129 @@ object Formatters {
         return "${dt.hour.toString().padStart(2, '0')}:${dt.minute.toString().padStart(2, '0')}"
     }
 }
+
+enum class TrackerMode(val label: String, val defaultUnit: String) {
+    COUNT("次数打卡", "次"), VALUE("数值记录", "项"), DURATION("时长记录", "分钟"), EVENT("日期事件", "天");
+
+    companion object {
+        fun fromName(name: String?) = entries.firstOrNull { it.name.equals(name, true) } ?: COUNT
+    }
+}
+
+data class CustomTracker(
+    val id: Long = 0L,
+    val name: String,
+    val description: String = "",
+    val mode: TrackerMode = TrackerMode.COUNT,
+    val unit: String = mode.defaultUnit,
+    val accentHex: Long = 0xFF0F766EL,
+    val targetPerWeek: Int? = null,
+    val voiceKeywords: String = "",
+    val allowAgentAnalysis: Boolean = true,
+    val createdAtMillis: Long = System.currentTimeMillis()
+) {
+    val aliases get() = (listOf(name) + voiceKeywords.split(',', '，', '、')).map { it.trim() }.filter { it.isNotEmpty() }
+}
+
+data class CustomTrackerEntry(
+    val id: Long = 0L,
+    val trackerId: Long,
+    val occurredDate: String,
+    val occurredAtMillis: Long = System.currentTimeMillis(),
+    val count: Int = 1,
+    val numericValue: Double? = null,
+    val note: String = "",
+    val createdAtMillis: Long = System.currentTimeMillis()
+)
+
+enum class AnalysisScope(val label: String) {
+    FINANCE("财务分析"), SLEEP("睡眠分析"), CUSTOM_TRACKER("自定义记录分析"), LIFE_OVERVIEW("生活综合分析")
+}
+
+data class AgentAnalysisRecord(
+    val id: Long = 0L,
+    val scope: AnalysisScope,
+    val targetId: Long? = null,
+    val title: String,
+    val payloadJson: String,
+    val reportMarkdown: String,
+    val sourceEngine: String,
+    val createdAtMillis: Long = System.currentTimeMillis()
+)
+
+enum class FinancePeriod(val label: String) {
+    THIS_WEEK("本周"), THIS_MONTH("本月"), LAST_30_DAYS("近30天"), ALL("全部")
+}
+
+data class DailyAmountPoint(val date: LocalDate, val expenseCents: Long, val incomeCents: Long)
+
+data class CategoryBreakdownItem(
+    val category: String,
+    val amountCents: Long,
+    val shareRatio: Float,
+    val transactionCount: Int,
+    val previousPeriodCents: Long,
+    val momDeltaRatio: Float?
+)
+
+data class FinanceAnalyticsReport(
+    val period: FinancePeriod,
+    val totalExpenseCents: Long,
+    val totalIncomeCents: Long,
+    val netCashflowCents: Long,
+    val savingsRate: Float,
+    val previousExpenseCents: Long,
+    val expenseMomDeltaRatio: Float?,
+    val dailyAverageExpenseCents: Long,
+    val projectedMonthEndExpenseCents: Long,
+    val safeDailyAllowanceCents: Long,
+    val budgetUsageRatio: Float,
+    val categoryBreakdown: List<CategoryBreakdownItem>,
+    val dailySeries: List<DailyAmountPoint>,
+    val topExpenses: List<FinanceTransaction>,
+    val alerts: List<String>
+)
+
+data class SleepScheduleConfig(
+    val targetMinutes: Int = 450,
+    val bedtimeGoalMinutes: Int = 1380,
+    val wakeGoalMinutes: Int = 420
+)
+
+val AppSettings.sleepSchedule get() = SleepScheduleConfig(sleepTargetMinutes, sleepBedtimeGoalMinutes, sleepWakeGoalMinutes)
+
+data class SleepAnalyticsReport(
+    val windowDays: Int,
+    val sampleCount: Int,
+    val averageDurationMinutes: Int,
+    val targetDurationMinutes: Int,
+    val sleepDebtMinutes: Int,
+    val goalReachedCount: Int,
+    val sleepScore: Int,
+    val averageBedtimeClock: String,
+    val averageWakeClock: String,
+    val bedtimeStdDevMinutes: Int,
+    val lateNightCount: Int,
+    val averageQuality: Float,
+    val trendDeltaMinutes: Int?,
+    val recentRecords: List<SleepRecord>,
+    val insights: List<String>
+)
+
+data class CustomTrackerDailyPoint(val date: String, val totalCount: Int, val totalValue: Double?)
+
+data class CustomTrackerAnalyticsReport(
+    val tracker: CustomTracker,
+    val totalEntries: Int,
+    val totalCount: Int,
+    val totalValue: Double?,
+    val activeDays: Int,
+    val recent7DaysCount: Int,
+    val previous7DaysCount: Int,
+    val currentStreakDays: Int,
+    val longestStreakDays: Int,
+    val averageIntervalDays: Double?,
+    val lastOccurredDate: String?,
+    val dailyTimeline: List<CustomTrackerDailyPoint>,
+    val localSummaryLines: List<String>
+)

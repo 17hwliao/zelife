@@ -17,7 +17,8 @@ import kotlinx.coroutines.launch
 class ReminderAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val todoId = intent.getLongExtra(ExactReminderScheduler.EXTRA_TODO_ID, -1L)
-        if (todoId <= 0L) return
+        val bedtime = todoId == ExactReminderScheduler.SLEEP_REMINDER_ID
+        if (todoId <= 0L && !bedtime) return
 
         val title = intent.getStringExtra(ExactReminderScheduler.EXTRA_TODO_TITLE).orEmpty()
             .ifBlank { "zelife 日程提醒" }
@@ -68,8 +69,12 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .setDefaults(NotificationCompat.DEFAULT_ALL)
             .setContentIntent(openAppIntent)
-            .addAction(0, "标记完成", completeIntent)
-            .addAction(0, "推迟10分钟", snoozeIntent)
+            .apply {
+                if (!bedtime) {
+                    addAction(0, "标记完成", completeIntent)
+                    addAction(0, "推迟10分钟", snoozeIntent)
+                }
+            }
             .build()
 
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -80,6 +85,10 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     val repo = (context.applicationContext as? LifeButlerApp)?.repository
+                    if (bedtime) {
+                        repo?.scheduleBedtimeReminder()
+                        return@launch
+                    }
                     val nextMillis = ReminderScheduleCalculator.nextTriggerMillis(
                         currentTriggerMillis = triggerAt,
                         repeatRule = repeatRule,
@@ -129,6 +138,11 @@ class ReminderActionReceiver : BroadcastReceiver() {
 
 class BootRescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
+            "android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" -> Unit
+            else -> return
+        }
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {

@@ -178,4 +178,91 @@ class FinanceReportTest {
         assertTrue(blocked.issues.isNotEmpty())
         assertTrue(blocked.issues.first().suggestion.contains("补充金额"))
     }
+
+    @Test
+    fun transferDraftWithoutDistinctTargetAccountIsBlocked() = runBlocking {
+        val fakeAi = object : RemoteFinanceReportParser {
+            override suspend fun parse(
+                rawContent: String,
+                accounts: List<FinanceAccount>,
+                config: VoiceApiConfig
+            ): Result<JSONObject> = Result.success(
+                JSONObject(
+                    """
+                    {
+                      "detected_format": "转账测试",
+                      "warnings": [],
+                      "records": [
+                        {
+                          "line": 1,
+                          "type": "TRANSFER",
+                          "amount_yuan": 500.0,
+                          "category": "转账",
+                          "account_hint": "微信零钱",
+                          "to_account_hint": null,
+                          "occurred_at_iso": "2026-12-07T12:00:00",
+                          "note": "缺目标账户"
+                        },
+                        {
+                          "line": 2,
+                          "type": "TRANSFER",
+                          "amount_yuan": 200.0,
+                          "category": "转账",
+                          "account_hint": "支付宝",
+                          "to_account_hint": "支付宝",
+                          "occurred_at_iso": "2026-12-07T12:05:00",
+                          "note": "同账户转账"
+                        },
+                        {
+                          "line": 3,
+                          "type": "TRANSFER",
+                          "amount_yuan": 300.0,
+                          "category": "转账",
+                          "account_hint": "微信零钱",
+                          "to_account_hint": "支付宝",
+                          "occurred_at_iso": "2026-12-07T12:10:00",
+                          "note": "有效转账"
+                        }
+                      ]
+                    }
+                    """.trimIndent()
+                )
+            )
+        }
+
+        val importer = FinanceReportImporter(remoteParser = fakeAi)
+        val res = importer.analyze(
+            rawContent = "transfer test",
+            accounts = sampleAccounts,
+            existingTransactions = emptyList(),
+            voiceApiConfig = VoiceApiConfig(enabled = true, apiKey = "sk-test", llmModel = "gpt-4o-mini"),
+            preferAi = true,
+            zoneId = zone
+        )
+        assertEquals(ImportReadiness.NEEDS_CLARIFICATION, res.readiness)
+        assertEquals(1, res.readyCount)
+        assertEquals(2, res.blockingCount)
+        assertTrue(res.drafts[0].isBlocking && res.drafts[0].missingFields.contains(ImportMissingField.ACCOUNT))
+        assertTrue(res.drafts[1].isBlocking && res.drafts[1].missingFields.contains(ImportMissingField.ACCOUNT))
+        assertFalse(res.drafts[2].isBlocking)
+    }
+
+    @Test
+    fun openAiFinanceReportParserExtractsFencedJsonWithProse() = runBlocking {
+        val parser = OpenAiCompatibleFinanceReportParser { _, _, _ ->
+            """
+            解析结果如下：
+            ```json
+            {"detected_format":"测试","warnings":[],"records":[]}
+            ```
+            """.trimIndent()
+        }
+        val res = parser.parse(
+            "test",
+            sampleAccounts,
+            VoiceApiConfig(enabled = true, apiKey = "sk-secret", baseUrl = "https://example.com/v1")
+        )
+        assertTrue(res.isSuccess)
+        assertEquals("测试", res.getOrThrow().getString("detected_format"))
+    }
 }

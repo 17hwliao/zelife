@@ -1,5 +1,6 @@
 # Build & IDE artifacts
 .gradle/
+.kotlin/
 build/
 app/build/
 out/
